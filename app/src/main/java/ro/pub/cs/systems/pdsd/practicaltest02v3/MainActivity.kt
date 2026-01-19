@@ -6,17 +6,14 @@ import androidx.appcompat.app.AppCompatActivity
 
 // Modelul de date (păstrat aici dacă vrei un singur fișier, dar asigură-te că nu e duplicat în proiect)
 data class WeatherForecastModel(
-    val temperature: String,
-    val windSpeed: String,
-    val condition: String,
-    val pressure: String,
-    val humidity: String,
-    val groundLevel : String
-) {
+    val definition: String
+)
+{
     override fun toString(): String {
-        return "Temp: $temperature, Wind: $windSpeed, Cond: $condition, Pres: $pressure, Hum: $humidity, Ground: $groundLevel"
+        return "Definition is :$definition"
     }
 }
+
 
 class MainActivity : AppCompatActivity() {
 
@@ -26,12 +23,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var clientAddressEditText: EditText
     private lateinit var clientPortEditText: EditText
     private lateinit var cityEditText: EditText
-    private lateinit var informationTypeSpinner: Spinner
     private lateinit var getWeatherButton: Button
     private lateinit var resultTextView: TextView
 
-    private  lateinit var radioGroup: RadioGroup
-    private lateinit var toggleSwitch: androidx.appcompat.widget.SwitchCompat
 
     private var serverThread: ServerThread? = null
 
@@ -46,11 +40,9 @@ class MainActivity : AppCompatActivity() {
         clientAddressEditText = findViewById(R.id.client_address_edit_text)
         clientPortEditText = findViewById(R.id.client_port_edit_text)
         cityEditText = findViewById(R.id.city_edit_text)
-        informationTypeSpinner = findViewById(R.id.information_type_spinner)
         getWeatherButton = findViewById(R.id.get_weather_forecast_button)
         resultTextView = findViewById(R.id.weather_forecast_text_view)
-        radioGroup = findViewById(R.id.radio_group)
-        toggleSwitch = findViewById(R.id.toggle_switch)
+
 
 
 
@@ -75,16 +67,15 @@ class MainActivity : AppCompatActivity() {
         getWeatherButton.setOnClickListener {
             val address = clientAddressEditText.text.toString()
             val port = clientPortEditText.text.toString()
-            val city = cityEditText.text.toString()
-            val infoType = informationTypeSpinner.selectedItem.toString()
+            val word = cityEditText.getText().toString()
 
-            if (address.isEmpty() || port.isEmpty() || city.isEmpty()) {
+            if (address.isEmpty() || port.isEmpty() || word.isEmpty()) {
                 Toast.makeText(this, "All client fields must be filled!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             // Lansăm thread-ul de client
-            val clientThread = ClientThread(address, port.toInt(), city, infoType, resultTextView)
+            val clientThread = ClientThread(address, port.toInt(), word, resultTextView)
             clientThread.start()
         }
     }

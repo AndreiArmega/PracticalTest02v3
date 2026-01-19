@@ -75,14 +75,8 @@
             android:layout_row="0"
             android:layout_column="0"
             android:ems="8"
-            android:hint="City" />
-        <Spinner
-            android:id="@+id/information_type_spinner"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_row="1"
-            android:layout_column="0"
-            android:entries="@array/information_types" />
+            android:hint="Word" />
+
         <Button
             android:id="@+id/get_weather_forecast_button"
             android:layout_width="wrap_content"
@@ -91,31 +85,11 @@
             android:layout_rowSpan="2"
             android:layout_column="1"
             android:layout_gravity="center"
-            android:text="Get Weather" />
+            android:text="Get Definition" />
     </GridLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-        <CheckBox android:id="@+id/check_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Opt1" />
-        <CheckBox android:id="@+id/check_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Opt2" />
-    </LinearLayout>
 
-    <RadioGroup
-        android:id="@+id/radio_group"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-        <RadioButton android:id="@+id/radio_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Radio1" />
-        <RadioButton android:id="@+id/radio_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Radio2" />
-    </RadioGroup>
 
-    <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/toggle_switch"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Enable Feature" />
 
     <ScrollView
         android:layout_width="match_parent"

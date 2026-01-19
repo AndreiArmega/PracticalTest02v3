@@ -9,8 +9,7 @@ import java.net.Socket
 class ClientThread(
     private val address: String,
     private val port: Int,
-    private val city: String,
-    private val informationType: String,
+    private val word: String,
     private val resultTextView: TextView
 ) : Thread() {
 
@@ -24,8 +23,8 @@ class ClientThread(
             val writer = PrintWriter(socket.getOutputStream(), true)
 
             // 3. Send the request (each parameter on a new line)
-            writer.println(city)
-            writer.println(informationType)
+            writer.println(word.toString())
+            //writer.println(informationType)
 
             // 4. Read the response from the server
             val fullResponse = StringBuilder()

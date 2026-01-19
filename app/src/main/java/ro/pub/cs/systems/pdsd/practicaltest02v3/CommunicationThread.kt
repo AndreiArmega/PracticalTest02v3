@@ -3,6 +3,7 @@ package ro.pub.cs.systems.pdsd.practicaltest02v3
 import android.util.Log
 
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.PrintWriter
@@ -19,58 +20,49 @@ class CommunicationThread(
             val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
             val writer = PrintWriter(socket.getOutputStream(), true)
 
-            val city = reader.readLine()
-            val type = reader.readLine()
+            val word_new = reader.readLine()
 
-            if (city == null || type == null) {
+            if (word_new == null ) {
                 socket.close()
                 return
             }
 
             // 1. Verificăm cache-ul
-            var weatherModel = serverThread.getData()[city]
+            var weatherModel = serverThread.getData()[word_new]
 
             if (weatherModel == null) {
-                Log.i("PracticalTest02", "[COMM] Fetching from API for $city")
-
+                Log.i("PracticalTest02", "[COMM] Fetching from API for $word_new")
                 // 2. HTTP Call
-                val urlString = "https://api.openweathermap.org/data/2.5/weather?q=$city&appid=e03c3b32cfb5a6f7069f2ef29237d87e&units=metric"
+                val urlString = "https://api.dictionaryapi.dev/api/v2/entries/en/$word_new"
                 val response = URL(urlString).readText()
-
+                Log.i(response, "this is the response")
                 // 3. Parsare JSON
-                val json = JSONObject(response)
-                val main = json.getJSONObject("main")
-                val wind = json.getJSONObject("wind")
-                val condition = json.getJSONArray("weather").getJSONObject(0).getString("main")
+                // 1. The root is an ARRAY, not an object
+                val rootArray = JSONArray(response)
+
+                val firstEntry = rootArray.getJSONObject(0)
+
+                val meanings = firstEntry.getJSONArray("meanings")
+
+                val firstMeaning = meanings.getJSONObject(0)
+
+                val definitions = firstMeaning.getJSONArray("definitions")
+
+                val firstDefinitionObj = definitions.getJSONObject(0)
+
+                val definitionText = firstDefinitionObj.getString("definition")
 
                 weatherModel = WeatherForecastModel(
-                    temperature = main.getString("temp"),
-                    windSpeed = wind.getString("speed"),
-                    condition = condition,
-                    pressure = main.getString("pressure"),
-                    humidity = main.getString("humidity"),
-                    groundLevel = main.getString("grnd_level")
+                    definition = definitionText
 
                 )
 
 
-                // 4. Salvare în cache
-                serverThread.setData(city, weatherModel)
+                serverThread.setData(word_new, weatherModel)
             }
 
-            // 5. FILTRAREA: Aceasta este partea care rezolvă Spinner-ul
-            val result = when (type.lowercase()) {
-                "all" -> weatherModel.toString()
-                "temperature" -> weatherModel.temperature
-                "wind_speed" -> weatherModel.windSpeed
-                "condition" -> weatherModel.condition
-                "pressure" -> weatherModel.pressure
-                "humidity" -> weatherModel.humidity
-                "ground_level" -> weatherModel.groundLevel
-                else -> "Unknown Type: $type"
-            }
+            val result = weatherModel.definition
 
-            // 6. Trimitem răspunsul și închidem
             writer.println(result)
             socket.close()
 
